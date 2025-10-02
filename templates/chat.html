@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>🌍 Global Chat</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    h2 { margin-bottom: 10px; }
+    #messages { list-style: none; padding: 0; max-height: 400px; overflow-y: auto; border: 1px solid #ccc; border-radius: 5px; padding: 10px; }
+    #messages li { margin: 5px 0; background: #f4f4f4; padding: 6px; border-radius: 5px; }
+    input { width: 75%; padding: 8px; }
+    button { padding: 8px 12px; margin-left: 5px; }
+  </style>
+</head>
+<body>
+  <h2>💬 Chat with Centi (10^-2)</h2>
+  <ul id="messages"></ul>
+  <input id="msg" placeholder="Type your message..." autofocus>
+  <button onclick="sendMsg()">Send</button>
+
+  <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+  <script>
+    const socket = io("http://127.0.0.1:10000");
+
+    const msgInput = document.getElementById('msg');
+    const messages = document.getElementById('messages');
+
+    // Ask for username once
+    let username = localStorage.getItem('username');
+    if (!username) {
+      username = prompt("Enter your name:");
+      localStorage.setItem('username', username);
+    }
+
+    // Listen for messages
+    socket.on('message', msg => {
+      const li = document.createElement('li');
+      li.textContent = msg;
+      messages.appendChild(li);
+      messages.scrollTop = messages.scrollHeight;
+    });
+
+    // Send message
+    function sendMsg() {
+      const text = msgInput.value.trim();
+      if (text) socket.send(`${username}: ${text}`);
+      msgInput.value = '';
+    }
+
+    // Press Enter to send
+    msgInput.addEventListener('keypress', e => {
+      if (e.key === 'Enter') sendMsg();
+    });
+  </script>
+</body>
+</html>
